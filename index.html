@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>הרב מנס · סקירה והערות</title>
+<link rel="icon" href="logo.png">
 <style>
 @font-face{font-family:Heebo;font-weight:100 900;font-display:swap;src:url(fonts/Heebo-Hebrew.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 @font-face{font-family:Heebo;font-weight:100 900;font-display:swap;src:url(fonts/Heebo-Latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -29,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .vc.on{border-color:var(--btn);background:#fff}
 .vc img{width:64px;height:40px;object-fit:cover;border-radius:6px;background:#ddd;flex:none}
 .vc .n{font-weight:700;font-size:13px;line-height:1.2}
-.vc .d{font-size:11px;color:var(--mut);direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.vc .d{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 .vc .num{font-size:11px;color:var(--mut);font-weight:700}
 .vc .cnt{position:absolute;top:-5px;left:-5px;min-width:20px;height:20px;border-radius:99px;background:var(--accent);color:#000;font-weight:800;font-size:12px;display:none;align-items:center;justify-content:center;padding:0 6px}
 .vc.has .cnt{display:flex}
@@ -40,6 +41,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:2px 12px;cursor:pointer;font-size:13px;font-weight:600}
 .chip.on{background:var(--btn);border-color:var(--btn);color:#fff}
 .chip small{opacity:.65;font-weight:400}
+/* גרסה שהוחלפה בחדשה: מסגרת מקווקוות, ובזמן צפייה בה תווית אדומה */
+.chip.old{border-style:dashed;color:var(--mut)}
+.chip.old.on{color:#fff}
+.oldv{border:0;background:var(--check);color:var(--check-ink);border-radius:99px;padding:2px 12px;font-weight:700;font-size:13px;cursor:pointer}
 .sp{margin-inline-start:auto;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
 .sp button{border:1.5px solid var(--line);background:#fff;border-radius:99px;width:26px;height:26px;cursor:pointer;font-weight:800}
 .sp b{direction:ltr;min-width:34px;text-align:center;color:var(--ink)}
@@ -90,6 +95,7 @@ select.ib{font-size:12px;padding:0 6px}
 .nc .ic{flex:none;width:18px;text-align:center}
 .nc .t{direction:ltr;font-weight:800;font-variant-numeric:tabular-nums;font-size:12px;background:#fff;border-radius:99px;padding:0 7px;border:0;cursor:pointer;color:inherit;flex:none}
 .nc .x{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-size:13px}
+.nc .fl{flex:none;font-size:12px;opacity:.75}
 .nc.open .x{white-space:pre-wrap}
 .nc .acts{display:none;gap:3px;flex:none}
 .nc:hover .acts,.nc.open .acts{display:flex}
@@ -107,6 +113,11 @@ audio{width:100%;height:32px;margin-top:4px}
 #status{font-size:12px;color:var(--mut);margin-inline-start:auto}
 .hidden{display:none!important}
 
+/* מסך מחשב צר (מק 13" עם טקסט גדול): עמודות צדדיות צרות יותר, כדי ששורת הכתיבה לא תימעך */
+@media(max-width:1366px) and (min-width:901px){
+  .app{grid-template-columns:215px minmax(0,1fr) 300px}
+  select.ib{max-width:104px}
+}
 /* מובייל: הכול בעמודה אחת עם גלילה */
 @media(max-width:900px){
   body{overflow:auto}
@@ -193,15 +204,26 @@ function renderVids(){
       <span style="min-width:0"><span class="num">${/^\d/.test(x.id)?x.id:''}</span> <span class="n">${esc(x.name)}</span>
       <div class="d">${x.versions.length>1?x.versions.length+' גרסאות · ':''}${esc(f.dur)}</div></span></button>`}).join('');
 }
+function renderTop(){ // כפתורי הגרסאות + הוקים. בגרסה ישנה מופיעה תווית שמחזירה לחדשה
+  const x=cur.versions.find(y=>y.file===curFile);
+  $('vers').innerHTML=(cur.versions.length<2?'':cur.versions.map(y=>`<button class="chip ${y.file===curFile?'on':''} ${y.old?'old':''}" data-file="${esc(y.file)}">${esc(y.label)} <small>${esc(y.date)}</small></button>`).join(''))
+    +(!x||x.old?`<button class="oldv" id="oldv" data-file="${esc(cur.versions[0].file)}">⚠ גרסה ישנה · לגרסה החדשה</button>`:'');
+  $('hooks').innerHTML=(cur.hooks.length?`<b>💡 הוקים מוצעים</b><div class="hk">${cur.hooks.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:'<b>💡 אין הוקים לסרטון הזה</b>')+(cur.info?`<div class="info">${esc(cur.info)}</div>`:'');
+}
 function selectVid(id,file){
   cur=DATA.videos.find(x=>x.id===id)||DATA.videos[0];
   curFile=file&&cur.versions.some(x=>x.file===file)?file:cur.versions[0].file;
   v.pause();v.src=curFile;v.poster=curFile.replace('.mp4','.jpg');
   $('vname').textContent=cur.name;
-  $('vers').innerHTML=cur.versions.length<2?'':cur.versions.map(x=>`<button class="chip ${x.file===curFile?'on':''}" data-file="${esc(x.file)}">${esc(x.label)} <small>${esc(x.date)}</small></button>`).join('');
-  $('hooks').innerHTML=(cur.hooks.length?`<b>💡 הוקים מוצעים</b><div class="hk">${cur.hooks.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:'<b>💡 אין הוקים לסרטון הזה</b>')+(cur.info?`<div class="info">${esc(cur.info)}</div>`:'');
+  renderTop();
   $('dtc').value='0:00';tcLocked=false;openId=null;
-  LS('vid',cur.id);LS('file',curFile);renderVids();render();
+  LS('vid',cur.id);LS('file',curFile);LS('top',cur.versions[0].file);renderVids();render();showCard();
+}
+function showCard(){ // הכרטיס הנבחר נגלל לתוך הרשימה (בטלפון הרשימה אופקית), בלי להזיז את העמוד
+  const on=document.querySelector('.vc.on'),box=$('vids');if(!on)return;
+  const r=on.getBoundingClientRect(),b=box.getBoundingClientRect();
+  if(r.left<b.left||r.right>b.right)box.scrollLeft+=r.left-b.left-(b.width-r.width)/2;
+  if(r.top<b.top||r.bottom>b.bottom)box.scrollTop+=r.top-b.top-(b.height-r.height)/2;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-vid]');if(b){selectVid(b.dataset.vid);return}
@@ -233,7 +255,18 @@ function hydrate(){document.querySelectorAll('[data-blob]:not([data-h])').forEac
   blobUrl(el.dataset.blob).then(u=>{if(el.tagName==='A'){el.href=u;el.download=el.dataset.name||'file'}else el.src=u}).catch(()=>el.style.opacity=.4)})}
 
 let busy=0;const setStatus=t=>$('status').textContent=t;
+let dataTxt='';
+async function loadData(){ // videos.json. מחזיר true כשהקובץ השתנה
+  const txt=await (await fetch('videos.json',{cache:'no-store'})).text();
+  if(txt===dataTxt)return false;DATA=JSON.parse(txt);dataTxt=txt;return true;
+}
+function dataChanged(){ // נוספה גרסה בזמן שהעמוד פתוח: עוברים אליה אם הנגן עצור ואין טיוטה
+  cur=DATA.videos.find(x=>x.id===cur.id)||DATA.videos[0];
+  const x=cur.versions.find(y=>y.file===curFile);
+  if((!x||LS('top')!==cur.versions[0].file)&&v.paused&&!dtxt.value.trim())selectVid(cur.id);else renderTop();
+}
 async function load(){
+  if(cur)try{if(await loadData())dataChanged()}catch(e){}
   try{notes=(await sget(NOTES_KEY))||[];LS('notes',JSON.stringify(notes));setStatus('')}
   catch(e){notes=JSON.parse(LS('notes')||'[]');setStatus('⚠ אין חיבור, מוצג מהמטמון')}
   render();
@@ -340,10 +373,11 @@ function render(){
       x.files&&x.files.length?`<div class="files">${x.files.map(f=>fileHTML(f,false)).join('')}</div>`:'',
       x.audio?`<audio controls preload="none" data-blob="${esc(x.audio.blob)}"></audio>`:''].filter(Boolean).join('<br>');
     const label=x.text||(x.audio?'הערה קולית':'קובץ מצורף');
+    const fl=(x.note?'📌':'')+(x.audio?'🎙':'')+(x.files&&x.files.length?'📎':''); // מחוץ לטקסט, כדי שלא ייחתך
     return `<div class="nc ${x.kind} ${openId===x.key?'open':''}" data-key="${x.key}" data-t="${x.t??''}" data-end="${x.end??''}">
       <div class="r"><span class="ic">${ICON[x.kind]||'✔'}</span>
         ${x.t!=null?`<button class="t" data-seek="${x.t}">${fmt(x.t)}${x.end!=null?'–'+fmt(x.end):''}</button>`:'<span class="t">כללי</span>'}
-        <span class="x">${esc(label)}${x.note?' <span style="opacity:.6">📌</span>':''}${x.audio?' 🎙':''}${x.files&&x.files.length?' 📎':''}</span>
+        <span class="x">${esc(label)}</span>${fl?`<span class="fl">${fl}</span>`:''}
         ${x.mine?`<span class="acts"><button data-done="${x.id}" title="${x.status==='done'?'החזר לפתוח':'סמן כטופל'}">${x.status==='done'?'↩':'✔'}</button><button data-edit="${x.id}" title="עריכה">✎</button><button data-del="${x.id}" title="מחיקה">🗑</button></span>`:''}
       </div><div class="more">${more}</div></div>`}).join('')
     :'<div class="empty">אין כאן כלום עדיין. עוצרים את הסרטון וכותבים הערה למטה.</div>';
@@ -389,11 +423,26 @@ document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(document
   if(e.code==='Space'){e.preventDefault();v.paused?v.play():v.pause()}
   if(e.key==='ArrowLeft'){v.currentTime-=3}if(e.key==='ArrowRight'){v.currentTime+=3}});
 
+/* ---------- קישור ישיר: #25 = הגרסה החדשה של כרטיס 25 · #v25-v2 = גרסה מסוימת · @0:38 = זמן ---------- */
+function fromHash(){
+  if(!DATA)return null;
+  const [a,b]=decodeURIComponent(location.hash.slice(1)).split('@');if(!a)return null;
+  let vd=DATA.videos.find(x=>x.id===a),file=null;
+  if(!vd){file='v/'+a.replace(/^v\//,'').replace(/\.mp4$/,'')+'.mp4';vd=vidOf(file);if(!vd)return null}
+  return {id:vd.id,file,t:b?parse(b):null};
+}
+function seekTo(t){const go=()=>{v.currentTime=t};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true})}
+function openHash(){const h=fromHash();if(!h)return false;selectVid(h.id,h.file);if(h.t!=null)seekTo(h.t);return true}
+window.addEventListener('hashchange',openHash);
+
 /* ---------- אתחול ---------- */
 (async()=>{
-  DATA=await (await fetch('videos.json',{cache:'no-store'})).json();
+  await loadData();
   await load();
-  selectVid(LS('vid')||DATA.videos[0].id,LS('file'));
+  if(!openHash()){ // הגרסה שנצפתה לאחרונה חוזרת רק אם היא לא ישנה ולא נוספה מאז גרסה חדשה
+    const vd=DATA.videos.find(x=>x.id===LS('vid'))||DATA.videos[0],f=LS('file'),x=vd.versions.find(y=>y.file===f);
+    selectVid(vd.id,x&&!x.old&&LS('top')===vd.versions[0].file?f:null);
+  }
 })();
 </script>
 </body>
